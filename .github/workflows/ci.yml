@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: pip install pytest
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Smoke — full checks
+        run: python main.py checks
+      - name: Smoke — bot commands
+        run: |
+          python main.py bot "!quantum"
+          python main.py bot "!eth"
+          python main.py bot "!monad"
+          python main.py bot "!cycle"
+      - name: Smoke — SIx core + BB-Botx + council
+        run: |
+          python main.py six
+          python main.py bbbotx
+          python main.py council
+          python main.py argon
+      - name: Smoke — cycle + latency + demo
+        run: |
+          python main.py cycle
+          python main.py latency
+          python main.py demo
